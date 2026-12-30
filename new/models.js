@@ -76,7 +76,7 @@ export function actor(kind) {
   }, tick(dt) { mix.update(dt); } };
 }
 
-// Rent is a building. It gets one more floor every month and flattens as you stamp it.
+// The card bill ('rent' in the code) is a stack of statements. It gets one more bundle every month and flattens as you stamp it.
 const FLOORS = [0xf08a4b, 0xf5b84d, 0x5bb7c9, 0xb98be0, 0xf28aa5, 0x9ccc65];
 function tinted(b, hex) {
   const g = new T.BufferGeometry(), s = b.geo.attributes, c = s.color.array.slice(), t = new T.Color(hex);
@@ -98,10 +98,11 @@ export function wallet() {
   g.tick = dt => { const a = g.actor; if (!a) return; a.tick(dt); ['pupilL', 'pupilR'].forEach((k, i) => { const p = g.pupils[i].position; a.bones[k].position.set(g.rest[i].x + p.x, g.rest[i].y + p.y, g.rest[i].z); }); };
   return g;
 }
-export function stamp() {
+export function stamp(dark = 0xb5211b, main = 0xe0322b, knob = 0xe7a45c) {
   const pts = [[0, 0], [.42, 0], [.36, .16], [.2, .34], [.17, .7], [.24, .95], [.44, 1.12], [.5, 1.38], [.4, 1.62], [.18, 1.74], [0, 1.76]].map(a => new T.Vector2(...a));
-  return mesh(bake([[box(2.1, .22, 1.15, .05), 0xb5211b, [0, .11, 0]], [box(2.24, .42, 1.28, .12), 0xe0322b, [0, .42, 0]], [new T.LatheGeometry(pts, 24), 0xe7a45c, [0, .6, 0]],
+  const m = mesh(bake([[box(2.1, .22, 1.15, .05), dark, [0, .11, 0]], [box(2.24, .42, 1.28, .12), main, [0, .42, 0]], [new T.LatheGeometry(pts, 24), knob, [0, .6, 0]],
     [cyl(.215, .215, .12, 20), 0xffd23e, [0, 1.02, 0], [0, 0, 0], [1, 1, 1], .02], [box(1.3, .2, .04, .02), 0xfff8e6, [0, .42, .64], [0, 0, 0], [1, 1, 1], 0]], .055));
+  m.children.forEach(o => o.material = o.material.clone()); return m;      // its own materials, because it turns see-through while it waits
 }
 export function phone() {
   return mesh(bake([[box(3.5, 5.6, .34, .32), 0x2b2f45, [0, 2.8, 0]], [box(.9, .14, .06, .05), 0x11131f, [0, 5.3, .17], [0, 0, 0], [1, 1, 1], 0],
@@ -120,6 +121,13 @@ export function plant() {
 }
 export function pencil() {
   return mesh(bake([[cyl(.16, .16, 4.4, 6), 0xffc21f, [0, .17, 0], [0, 0, Math.PI / 2]], [new T.ConeGeometry(.16, .5, 6), 0xf3d3a2, [2.45, .17, 0], [0, 0, -Math.PI / 2]], [cyl(.17, .17, .3, 12), 0xc9d2e0, [-2.3, .17, 0], [0, 0, Math.PI / 2]], [cyl(.16, .16, .35, 12), 0xff83b3, [-2.6, .17, 0], [0, 0, Math.PI / 2]]], .045));
+}
+// Lucky cat, unlocked with savings. Its paw waves.
+export function cat() {
+  const w = 0xfff8ec, r = 0xe0322b, y = 0xffd23e, g = mesh(bake([[sph(.8), w, [0, .75, 0], [0, 0, 0], [1, .98, .85]], [sph(.66), w, [0, 1.85, 0], [0, 0, 0], [1.12, .92, .9]],
+    ...[-1, 1].flatMap(k => [[new T.ConeGeometry(.26, .45, 12), w, [k * .45, 2.46, 0], [0, 0, k * -.3]], [new T.ConeGeometry(.15, .28, 10), 0xff9db8, [k * .45, 2.44, .13], [0, 0, k * -.3], [1, 1, 1], 0], [sph(.09), INK, [k * .28, 1.93, .57], [0, 0, 0], [1.2, .5, .4], 0], [sph(.24), w, [k * .42, .18, .5], [0, 0, 0], [1, .8, 1.2]]]),
+    [sph(.07), 0xff7fa5, [0, 1.76, .61], [0, 0, 0], [1.2, .8, .6], 0], [cyl(.56, .6, .17, 22), r, [0, 1.33, 0]], [sph(.15), y, [0, 1.22, .56], [0, 0, 0], [1, 1, 1], .03], [cyl(.3, .3, .1, 20), y, [0, .72, .7], [Math.PI / 2 - .1, 0, 0], [1, 1.2, 1], .035], [box(.07, .34, .05, .01), 0xb87400, [0, .74, .78], [-.1, 0, 0], [1, 1, 1], 0]], .055));
+  const paw = mesh(bake([[cyl(.17, .2, .75, 14), w, [0, .36, 0]], [sph(.25), w, [0, .85, .02]]], .05)); paw.position.set(.74, 1.1, .1); g.add(paw); g.paw = paw; return g;
 }
 export const coin = bake([[cyl(.24, .24, .08, 16), 0xffd23e], [cyl(.15, .15, .1, 16), 0xf0a81c, [0, 0, 0], [0, 0, 0], [1, 1, 1], 0]], .035);
 export const staple = bake([[box(.5, .06, .06, .01), 0xe8eef7, [0, 0, 0]]], .03);

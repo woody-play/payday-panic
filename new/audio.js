@@ -2,6 +2,7 @@
 let ac, master, mus, sfx, noise, muted = false, next = 0, beat = 0, on = false;
 export let tense = 0;
 export const setTense = v => { tense = v; };
+let joy = 0; export const setJoy = v => { joy = v; };
 
 export function wake() {
   if (!ac) {
@@ -58,6 +59,7 @@ export const play = {
   dodge() { tone(500, .1, { to: 900, type: 'triangle', v: .2 }); },
   alarm() { [0, .22, .44].forEach(a => tone(220, .18, { type: 'sawtooth', v: .18, to: 196, at: a })); },
   siren() { for (let i = 0; i < 4; i++) { tone(520, .2, { type: 'sawtooth', to: 1040, v: .17, at: i * .26 }); tone(1040, .1, { type: 'sawtooth', to: 520, v: .12, at: i * .26 + .17 }); } hiss(.8, 900, { v: .35 }); },
+  clock(v = 1) { tone(1500, .03, { type: 'square', v: .1 * v }); tone(1100, .03, { type: 'square', v: .08 * v, at: .5 }); },
   heart() { tone(70, .13, { to: 40, v: .9 }); tone(62, .13, { to: 38, v: .6, at: .14 }); },
   win() { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, .28, { type: 'triangle', v: .35, at: i * .11 })); },
   lose() { [392, 349, 311, 233].forEach((f, i) => tone(f, .4, { type: 'triangle', v: .35, at: i * .2, to: f * .94 })); },
@@ -70,7 +72,7 @@ const hz = m => 440 * 2 ** ((m - 69) / 12);
 export function music(run) { on = run; if (ac) next = ac.currentTime + .05; }
 export function tick() {
   if (!ac || !on || ac.state !== 'running') return;
-  const sp = 60 / (112 + tense * 26) / 2;
+  const sp = 60 / (112 + tense * 26 + joy * 40) / 2;
   if (next < ac.currentTime - .3) next = ac.currentTime + .02;
   while (next < ac.currentTime + .12) {
     const at = next - ac.currentTime, bar = (beat >> 3) % 4, e = beat % 8;
@@ -78,7 +80,7 @@ export function tick() {
     if (e % 2) hiss(.03, 7500, { v: .3, at, out: mus });
     if (e === 2 || e === 6) hiss(.07, 1900, { v: .35, at, out: mus });
     const m = MEL[beat % 32];
-    if (m && (beat >> 5) % 2) tone(hz(m), .2, { v: .36, at, out: mus });
+    if (m && (joy || (beat >> 5) % 2)) { tone(hz(m), .2, { v: .36, at, out: mus }); if (joy) tone(hz(m + 12), .16, { type: 'square', v: .14, at, out: mus }); }
     if (tense && e % 2 === 0) tone(hz(31), .12, { type: 'sawtooth', v: .18, at, out: mus });
     beat++; next += sp * (e % 2 ? .86 : 1.14);
   }
